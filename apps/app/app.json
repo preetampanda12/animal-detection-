@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Road Hazard Alert",
+    "slug": "road-hazard-alert",
+    "version": "0.1.0",
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "scheme": "roadhazard",
+    "userInterfaceStyle": "dark",
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

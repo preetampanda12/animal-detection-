@@ -1,0 +1,13 @@
+# M1 baseline: pretrained COCO model, no fine-tuning.
+# Every later model must beat this on the same test set (brief §6.1).
+run_name: baseline_yolo11n_coco_640
+model: yolo11n.pt          # Ultralytics pretrained weights (COCO, 80 classes)
+imgsz: 640
+export:
+  format: onnx
+  opset: 17                # supported by onnxruntime-web (WebGPU + WASM)
+  dynamic: false           # fixed 1x3x640x640 input: simpler + faster in the browser
+  simplify: true
+  half: false              # FP32 first; FP16/INT8 variants come in M3 (brief §7)
+  nms: false               # NMS is done in packages/core (same code on every platform)
+class_map: coco_to_project # see packages/core/src/classes.ts COCO_TO_PROJECT

@@ -1,0 +1,38 @@
+# Node
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+expo-env.d.ts
+
+# Generated web assets (rebuilt by scripts)
+apps/app/public/workers/
+apps/app/public/ort/
+apps/app/public/models/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ML artifacts and data (tracked with DVC later, never in git)
+ml/artifacts/
+ml/datasets/
+ml/runs/
+*.pt
+*.onnx
+*.tflite
+mlruns/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
