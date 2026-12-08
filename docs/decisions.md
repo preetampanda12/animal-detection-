@@ -45,3 +45,10 @@ Format: decision · options considered · reason. Newest at the bottom.
 ## D-009 · M1 alert policy is position-only (no tracker)
 
 - Only animals make sound in M1. Roadside animals are silent (requirement 2, crude form). On-road animal within the speed-based warning distance → voice; within 1.5× → tone. Debounce 3 of 6 frames, per-class 8 s cooldown, ≥ 2.5 s between any two sounds. The tracker, motion toward the road and proper hysteresis come in M4.
+
+## D-010 · Baseline evaluation method
+
+- **Data:** test splits of two CC BY 4.0 Indian-road datasets (Indian Roads Detection v4, indian road obstacles v6). They are interim: their splits are random per image, so they cannot become our locked test set once we train on the same datasets (M2 builds a video-level split).
+- **Evaluation classes:** each dataset config (`ml/configs/datasets/*.yaml`) maps dataset labels and model classes onto common classes (e.g. both datasets use one "cattle" class, so cow + buffalo predictions both count as cattle). Unmappable objects (ambulance, cart, crane, cat, ambiguous "rickshaw") are *ignore regions*: predictions on them count as neither right nor wrong.
+- **Headline safety metric:** "any animal" recall at the app's own threshold (conf ≥ 0.25), because the app alerts on any animal regardless of species. Every recall is reported with a Wilson 95 % confidence interval so small samples are not over-read.
+- **Same pipeline as the app:** `ml/common/yolo_onnx.py` mirrors `packages/core` pre/post-processing (parity test vs Ultralytics in `ml/tests`). Metric code cross-checked against Ultralytics `val` (identical AP for cattle, dog, person).

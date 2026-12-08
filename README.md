@@ -52,6 +52,28 @@ Downloads `yolo11n.pt` (AGPL-3.0, see [docs/decisions.md](docs/decisions.md) D-0
 ml/.venv/Scripts/python ml/export/export_baseline.py --config ml/configs/baseline_yolo11n_coco.yaml
 ```
 
+## Evaluate on Indian-road test sets
+
+Needs a free Roboflow API key in a repo-root `.env` (copy `.env.example`). Check the licence first, then download (see [docs/data_sources.md](docs/data_sources.md)):
+
+```powershell
+ml/.venv/Scripts/python ml/data/roboflow_dataset.py info indian-road-dataset/indian-roads-detection
+```
+
+```powershell
+ml/.venv/Scripts/python ml/data/roboflow_dataset.py download indian-road-dataset/indian-roads-detection --version 4 --name indian_roads_detection_v4
+```
+
+```powershell
+ml/.venv/Scripts/python ml/data/roboflow_dataset.py download priyankarworkspace/indian-road-obstacles --version 6 --name indian_road_obstacles_v6
+```
+
+```powershell
+ml/.venv/Scripts/python ml/eval/eval_detector.py --model ml/artifacts/models/yolo11n-coco-640.onnx --dataset ml/configs/datasets/indian_roads_detection_v4.yaml ml/configs/datasets/indian_road_obstacles_v6.yaml --split test
+```
+
+Results: [docs/baseline_eval.md](docs/baseline_eval.md).
+
 ## Run the web app
 
 ```powershell

@@ -1,0 +1,41 @@
+# Roboflow: priyankarworkspace/indian-road-obstacles, version 6
+# Licence CC BY 4.0 (verified via Roboflow API 2026-12-08). Attribution: "priyankarworkspace, Roboflow Universe".
+# Images stretched to 640x640 by the dataset author. Roboflow split is random per image.
+name: indian_road_obstacles_v6
+source: roboflow:priyankarworkspace/indian-road-obstacles
+version: 6
+license: CC BY 4.0
+root: ml/datasets/indian_road_obstacles_v6
+
+gt_map:
+  cow: cattle
+  dog: dog
+  auto: auto_rickshaw
+  bus: bus_truck
+  truck: bus_truck
+  car: car
+  person: person
+  two-wheeler: two_wheeler
+
+# cats are not a product class; "rickshaw" here is ambiguous (cycle vs auto); carts unmapped
+ignore: [cat, rickshaw, cart]
+
+pred_map:
+  cow: cattle
+  buffalo: cattle
+  dog: dog
+  goat: goat
+  sheep: sheep
+  pig: pig
+  horse_donkey: horse_donkey
+  deer_nilgai: deer_nilgai
+  elephant: elephant
+  camel: camel
+  person: person
+  two_wheeler: two_wheeler
+  auto_rickshaw: auto_rickshaw
+  car: car
+  bus_truck: bus_truck
+  tractor: tractor
+
+animal_classes: [cattle, dog, goat, sheep, pig, horse_donkey, deer_nilgai, elephant, camel]

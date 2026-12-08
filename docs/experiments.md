@@ -4,10 +4,12 @@ One row per run. Change **one thing at a time**. "not measured" means not measur
 
 | Run id | Date | Change vs previous | Dataset version | mAP50 | mAP50-95 | Night animal recall | Animal recall 50–100 m | Browser FPS (device) | Conclusion |
 |---|---|---|---|---|---|---|---|---|---|
-| baseline_yolo11n_coco_640 | 2026-12-08 | pretrained COCO, no fine-tuning (config `ml/configs/baseline_yolo11n_coco.yaml`) | none yet | not measured | not measured | not measured | not measured | ~11 FPS, WebGPU, dev laptop (Ryzen AI 5 340 / Radeon 840M), 1280×720 video. Phone: not measured | Export verified; metrics wait for a labeled Indian-road test set |
+| baseline_yolo11n_coco_640 | 2026-12-08 | pretrained COCO, no fine-tuning (config `ml/configs/baseline_yolo11n_coco.yaml`) | Roboflow test splits: indian_roads_detection v4 + indian_road_obstacles v6 (275 images, 39 animals) | 32.1 (all 9 classes) / 48.2 (6 COCO-supported) | 16.9 / 25.3 | not measured (no night images) | not measured (no distance labels) | ~11 FPS, WebGPU, dev laptop (Ryzen AI 5 340 / Radeon 840M), 1280×720 video. Phone: not measured | Any-animal recall 76.9 % (95 % CI 61.7–87.4) at conf 0.25. Misses = small far animals; top false animals = dashboard idol as "dog". Details: [baseline_eval.md](baseline_eval.md) |
 
-## Locked test set usage log
+## Test set usage log
 
-| Date | Model | Why | Result file |
-|---|---|---|---|
-| — | — | test set not created yet | — |
+The **locked** test set (video-level split, M2) does not exist yet. Uses of interim public test splits:
+
+| Date | Model | Data | Why | Result |
+|---|---|---|---|---|
+| 2026-12-08 | yolo11n-coco-640 | Roboflow test splits (above) | M1 baseline | [baseline_eval.md](baseline_eval.md) |

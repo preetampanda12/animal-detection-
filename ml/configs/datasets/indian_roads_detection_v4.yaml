@@ -1,0 +1,55 @@
+# Roboflow: indian-road-dataset/indian-roads-detection, version 4 (latest version that still has animal labels)
+# Licence CC BY 4.0 (verified via Roboflow API 2026-12-08). Attribution: "Indian road Dataset, Roboflow Universe".
+# Images were stretched to 640x640 by the dataset author. Roboflow split is random per image (not per video).
+name: indian_roads_detection_v4
+source: roboflow:indian-road-dataset/indian-roads-detection
+version: 4
+license: CC BY 4.0
+root: ml/datasets/indian_roads_detection_v4
+
+# dataset label -> evaluation class (checked visually: Rikshaw = auto-rickshaws,
+# Tempo = small goods trucks, Bike boxes include the rider, riders are also labelled person)
+gt_map:
+  Cattle: cattle
+  Dog: dog
+  Goat: goat
+  Camel: camel
+  Horse: horse_donkey
+  Car: car
+  Bus: bus_truck
+  Truck: bus_truck
+  Tempo: bus_truck
+  Bike: two_wheeler
+  MotorBike: two_wheeler
+  Cycle: two_wheeler
+  Rikshaw: auto_rickshaw
+  Autorickshaw: auto_rickshaw
+  Tractor: tractor
+  person: person
+  Person: person
+  Traffic Police: person
+  Traffic POlice: person
+
+# objects we cannot map fairly: predictions on them count as neither right nor wrong
+ignore: [Ambulance, Cart, Crane]
+
+# model's project class -> evaluation class (this dataset does not split cow/buffalo)
+pred_map:
+  cow: cattle
+  buffalo: cattle
+  dog: dog
+  goat: goat
+  sheep: sheep
+  pig: pig
+  horse_donkey: horse_donkey
+  deer_nilgai: deer_nilgai
+  elephant: elephant
+  camel: camel
+  person: person
+  two_wheeler: two_wheeler
+  auto_rickshaw: auto_rickshaw
+  car: car
+  bus_truck: bus_truck
+  tractor: tractor
+
+animal_classes: [cattle, dog, goat, sheep, pig, horse_donkey, deer_nilgai, elephant, camel]

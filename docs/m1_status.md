@@ -1,6 +1,6 @@
 # M1 — Baseline web demo: status
 
-Last updated 2026-12-08.
+Last updated 2026-12-08 (baseline evaluation added).
 
 ## Done
 
@@ -24,9 +24,21 @@ Last updated 2026-12-08.
 | End-to-end loop | ~11 FPS | 1280×720 video, WebGPU, dev laptop |
 | Decode + NMS in TS | ~1–3 ms | in worker |
 
+### Baseline accuracy (details: [baseline_eval.md](baseline_eval.md))
+
+275 test images from two CC BY 4.0 Indian-road datasets, 39 labelled animals:
+
+| What | Value |
+|---|---|
+| mAP50 / mAP50-95, 6 classes COCO can predict | 48.2 / 25.3 |
+| mAP50 / mAP50-95, all 9 labelled classes | 32.1 / 16.9 |
+| **Any-animal recall** at the app threshold (conf ≥ 0.25) | **76.9 %** (95 % CI 61.7–87.4 %) |
+| Any-animal precision at conf ≥ 0.25 | 58.8 % (partly label gaps) |
+| Night recall, recall at 50–100 m | not measured (no night images, no distance labels) |
+
 ## Not measured yet (blocks M1 sign-off)
 
-1. **Baseline accuracy on Indian roads** (mAP, per-class recall, night recall, recall by distance). Needs a small labeled test set → see "Next steps".
+1. **Night recall and recall at 50–100 m** — needs our own dashcam footage with measured distances (M2).
 2. **FPS on a mid-range Android phone.** Needs the app served over HTTPS to the phone.
 3. **Live camera path** on a phone (camera resolution granted, GPS speed, voice availability per language).
 4. **Distance error** vs tape-measured distances (M4 calibration, but a first check is cheap).
@@ -42,8 +54,8 @@ Last updated 2026-12-08.
 
 ## Next steps to close M1
 
-1. Pick a commercially-usable Indian-road dataset on Roboflow Universe (licence recorded in `docs/data_sources.md` first), download its test split, remap labels to our classes.
-2. Write `ml/eval/eval_baseline.py`: run the ONNX baseline, remap COCO → ours, report mAP50, mAP50-95, per-class recall/precision, animal recall by box size (distance proxy until we have measured distances), with unit tests for the metric code.
+1. ~~Baseline accuracy on public Indian-road test sets~~ — done, see [baseline_eval.md](baseline_eval.md).
+2. **Dashboard-object false alerts** (found in error analysis): add a hood/dashboard line to calibration and ignore detections below it.
 3. Serve the web app over HTTPS (tunnel or a staging host) and measure FPS + live camera on your Android phone.
 
 ## ML concepts used in M1 (plain words)
