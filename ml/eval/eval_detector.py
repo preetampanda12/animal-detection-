@@ -106,6 +106,20 @@ def drop_preds_on_ignored(rec: ImageRecord, iou_thr: float = 0.5) -> None:
     rec.pred = [p for p, row in zip(rec.pred, ious) if row.max() < iou_thr]
 
 
+OWN_VEHICLE_MIN_FRACTION = 0.6  # same as packages/core zones.ts
+
+
+def on_own_vehicle(xyxy, img_h: int, dashboard_y: float) -> bool:
+    """Mirror of packages/core `isOnOwnVehicle`: box mostly below the dashboard line."""
+    if dashboard_y >= 1:
+        return False
+    line = dashboard_y * img_h
+    h = xyxy[3] - xyxy[1]
+    if h <= 0:
+        return xyxy[1] >= line
+    return max(0.0, xyxy[3] - max(xyxy[1], line)) / h >= OWN_VEHICLE_MIN_FRACTION
+
+
 def distance_proxy_bucket(hfov_deg: float, assumed_aspect: float):
     """Distance PROXY from apparent box height, for a typical phone frame.
 
@@ -184,6 +198,7 @@ def main() -> int:
     ap.add_argument("--iou-nms", type=float, default=0.45)
     ap.add_argument("--hfov", type=float, default=70.0, help="assumed camera FOV for the distance proxy")
     ap.add_argument("--aspect", type=float, default=16 / 9, help="assumed original image aspect for the distance proxy")
+    ap.add_argument("--dashboard-y", type=float, default=1.0, help="app's dashboard line (1 = off); predictions mostly below it are dropped")
     ap.add_argument("--limit", type=int, default=0, help="evaluate only the first N images per dataset (debug)")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
@@ -223,6 +238,7 @@ def main() -> int:
                     b.orig = d.cls  # type: ignore[attr-defined]
                     r.pred.append(b)
             drop_preds_on_ignored(r)
+            r.pred = [b for b in r.pred if not on_own_vehicle(b.xyxy, r.height, args.dashboard_y)]
             if (i + 1) % 100 == 0:
                 print(f"  {ds['name']}: {i + 1}/{len(recs)} images")
         records += recs
@@ -261,7 +277,7 @@ def main() -> int:
     by_source = gt_recall_by_bucket(agnostic, {"animal"}, args.conf_op, lambda r, b: r.image_id.split("/")[0])
     by_species = gt_recall_by_bucket(agnostic, {"animal"}, args.conf_op, lambda r, b: getattr(b, "orig_gt", "?"))
 
-    run_id = f"{args.model.stem}__{'+'.join(ds['name'] for ds in configs)}__{args.split}"
+    run_id = f"{args.model.stem}__{'+'.join(ds['name'] for ds in configs)}__{args.split}" + (f"__dash{args.dashboard_y:g}" if args.dashboard_y < 1 else "")
     out = args.out or (REPO / "ml" / "artifacts" / "eval" / run_id)
     out.mkdir(parents=True, exist_ok=True)
     n_fn, n_fp = save_error_examples(agnostic, out / "errors", args.conf_op)
@@ -278,6 +294,7 @@ def main() -> int:
         "conf_map": args.conf_map,
         "conf_op": args.conf_op,
         "iou_nms": args.iou_nms,
+        "dashboard_y": args.dashboard_y,
         "cpu_ms_per_image": 1000 * t_total / max(len(records), 1),
         "mAP50_all_classes": mean([per_class[c]["ap50"] for c in all_cls]),
         "mAP50_95_all_classes": mean([per_class[c]["ap50_95"] for c in all_cls]),
@@ -305,6 +322,7 @@ def main() -> int:
         f"- Model: `{result['model']}`",
         "- Data: " + "; ".join(f"{d['name']} (v{d.get('version')}, {d.get('license')})" for d in configs) + f"; split `{args.split}`, {len(records)} images",
         f"- mAP computed at conf ≥ {args.conf_map}; precision/recall at the app's operating threshold conf ≥ {args.conf_op}, IoU 0.5",
+        f"- Dashboard line (app filter): {'off' if args.dashboard_y >= 1 else args.dashboard_y}",
         f"- CPU time (onnxruntime on this PC, incl. pre/post): {result['cpu_ms_per_image']:.0f} ms/image",
         "",
         "| | mAP50 | mAP50-95 |",

@@ -59,3 +59,25 @@ Our metric code was cross-checked against Ultralytics' own `val` on the same 228
 - Roboflow splits are random per image, not per video → fine for a pretrained baseline (it never saw these images), but **not** usable as our locked test set once we train on the same datasets. M2 builds a proper video-level split.
 - Images were stretched to 640×640 by the dataset author, which distorts shapes and may hurt the baseline slightly compared with real 16:9 frames.
 - `person` AP is low partly because riders are labelled as separate persons while the model often merges rider + motorcycle.
+
+## Follow-up: dashboard line (own-vehicle filter), 2026-12-08
+
+**Change:** detections whose box is ≥ 60 % below a "dashboard line" are treated as part of our car and never alert (`isOnOwnVehicle` in `packages/core/src/zones.ts`; mirrored by `--dashboard-y` in the evaluator).
+
+**Chosen on validation** (561 images, 37 animals), any-animal at conf ≥ 0.25:
+
+| Dashboard line | Recall | False animal boxes | Precision |
+|---|---|---|---|
+| off (1.0) | 62.2 % | 20 | 53.5 % |
+| 0.90 | 62.2 % | 18 | 56.1 % |
+| 0.85 | 62.2 % | 16 | 59.0 % |
+| 0.80 | 62.2 % | 15 | 60.5 % |
+| 0.75 | 62.2 % | 10 | 69.7 % |
+| 0.70 | 62.2 % | 8 | 74.2 % |
+| 0.65 | 56.8 % | 8 | 72.4 % |
+
+Recall starts dropping at 0.65, so 0.80 was picked as a default with a safety margin.
+
+**Checked once on test** with 0.80: false animal boxes 21 → 16, but recall **76.9 % → 71.8 %**. The two lost animals were real cows standing on the road in a photo taken with the camera tilted up and **no dashboard in view**, so the road itself filled the bottom 20 % of the frame.
+
+**Decision (D-011):** a fixed default is unsafe because the right line depends on the car and the mount. The default is **off**. The driver sets it on the home screen, the line is drawn on the live view, and the app warns when it is not set. The mount-independent fix is the M4 tracker: an object that stays fixed in the image while the car moves is part of the car. This test-set check changed a safety default (not a metric-tuning choice), and it is logged in `experiments.md`.

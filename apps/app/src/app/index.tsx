@@ -55,6 +55,11 @@ export default function Home() {
       <NumberField label="Camera horizontal field of view (°)" value={s.horizontalFovDeg} onChange={(v) => update({ horizontalFovDeg: v })} />
       <NumberField label="Phone height above road (m)" value={s.mountHeightM} onChange={(v) => update({ mountHeightM: v })} />
       <NumberField label="Horizon line (0 = top, 1 = bottom of image)" value={s.horizonY} onChange={(v) => update({ horizonY: v })} />
+      <NumberField
+        label="Dashboard line: where your dashboard starts in the image (0 = top, 1 = no dashboard visible)"
+        value={s.dashboardY}
+        onChange={(v) => update({ dashboardY: Math.min(1, v) })}
+      />
       <View style={[styles.row, { justifyContent: 'space-between', marginTop: 8 }]}>
         <Text style={styles.label}>Wet road (longer braking distance)</Text>
         <Switch value={s.wetRoad} onValueChange={(v) => update({ wetRoad: v })} />

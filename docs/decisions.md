@@ -52,3 +52,9 @@ Format: decision · options considered · reason. Newest at the bottom.
 - **Evaluation classes:** each dataset config (`ml/configs/datasets/*.yaml`) maps dataset labels and model classes onto common classes (e.g. both datasets use one "cattle" class, so cow + buffalo predictions both count as cattle). Unmappable objects (ambulance, cart, crane, cat, ambiguous "rickshaw") are *ignore regions*: predictions on them count as neither right nor wrong.
 - **Headline safety metric:** "any animal" recall at the app's own threshold (conf ≥ 0.25), because the app alerts on any animal regardless of species. Every recall is reported with a Wilson 95 % confidence interval so small samples are not over-read.
 - **Same pipeline as the app:** `ml/common/yolo_onnx.py` mirrors `packages/core` pre/post-processing (parity test vs Ultralytics in `ml/tests`). Metric code cross-checked against Ultralytics `val` (identical AP for cattle, dog, person).
+
+## D-011 · Dashboard line is a per-mount calibration, off by default
+
+- **Problem:** the M1 error analysis found a dashboard idol detected as "dog" in 6 of the top 12 false animal boxes; in the app it sits inside the driving corridor → repeated false alerts.
+- **Options:** (a) fixed default dashboard line; (b) per-mount calibrated line, off by default; (c) tracker rule "fixed in the image while the car moves = part of the car" (M4).
+- **Decision:** (b) now, (c) in M4. A validation-chosen default of 0.80 hid two real cows on the test set (camera tilted up, no dashboard visible). Missing an animal is worse than a false alert, so no fixed default. Numbers: [baseline_eval.md](baseline_eval.md#follow-up-dashboard-line-own-vehicle-filter-2026-12-08).

@@ -9,6 +9,7 @@ import {
   classifyZone,
   distanceBucket,
   focalLengthPx,
+  isOnOwnVehicle,
   kmhToMps,
   messageText,
   processFrame,
@@ -136,5 +137,45 @@ describe('voice', () => {
     for (const lang of ['en', 'hi', 'or'] as const) {
       for (const p of buildHazardMessage('buffalo', 45, lang)) expect(ids.has(p.clipId)).toBe(true);
     }
+  });
+});
+
+describe('own vehicle (dashboard) filter', () => {
+  // Calibration with the dashboard starting at 85 % of the frame height.
+  const cal = { ...CAL, dashboardY: 0.85 };
+  const ctxDash = (nowMs: number) => ({ ...ctx(nowMs), calibration: cal });
+  // A small idol on the dashboard, bottom-centre: box 940..980 x 950..1040 (all below 918 px).
+  const idol: Detection = { box: [940, 950, 980, 1040], cls: 'dog', score: 0.7, sourceLabel: 'dog' };
+
+  it('dashboard idol detected as a dog never alerts (M1 baseline error analysis)', () => {
+    expect(isOnOwnVehicle(idol.box, FRAME, cal)).toBe(true);
+    const policy = new BaselineAlertPolicy();
+    let alerts = 0;
+    let dropped = 0;
+    for (let i = 0; i < 50; i++) {
+      const r = processFrame([idol], ctxDash(i * 100), policy);
+      if (r.alert) alerts++;
+      dropped += r.ownVehicle.length;
+      expect(r.hazards).toHaveLength(0);
+    }
+    expect(alerts).toBe(0);
+    expect(dropped).toBe(50);
+  });
+
+  it('without the dashboard line the same idol WOULD alert (shows why the fix is needed)', () => {
+    const noDash = { ...CAL, dashboardY: 1 };
+    const policy = new BaselineAlertPolicy();
+    let alerts = 0;
+    for (let i = 0; i < 20; i++) if (processFrame([idol], { ...ctx(i * 100), calibration: noDash }, policy).alert) alerts++;
+    expect(alerts).toBeGreaterThan(0);
+  });
+
+  it('a very close cow partly hidden by the dashboard is kept', () => {
+    // box from 600 to 1000 px: only 82/400 = 20 % below the 918 px line
+    expect(isOnOwnVehicle([800, 600, 1100, 1000], FRAME, cal)).toBe(false);
+  });
+
+  it('dashboardY = 1 disables the filter', () => {
+    expect(isOnOwnVehicle(idol.box, FRAME, { ...CAL, dashboardY: 1 })).toBe(false);
   });
 });

@@ -53,6 +53,7 @@ export default function DriveScreen({ source }: { source: Source }) {
       horizontalFovDeg: settings.horizontalFovDeg,
       mountHeightM: settings.mountHeightM,
       horizonY: settings.horizonY,
+      dashboardY: settings.dashboardY,
     }),
     [settings],
   );
@@ -130,6 +131,9 @@ export default function DriveScreen({ source }: { source: Source }) {
       await unlock;
       await wake.acquire().catch(() => undefined);
       if (!wake.supported) newNotes.push('Screen Wake Lock not supported: the screen may sleep.');
+      if (calibration.dashboardY >= 1 && source === 'camera') {
+        newNotes.push('Dashboard line not set: objects on your dashboard may cause false alerts. Set it on the home screen.');
+      }
       await detector.load();
       setBackend(detector.description);
       if (detector.backend === 'wasm') newNotes.push('WebGPU not available: running on CPU (WASM), slower.');
@@ -392,7 +396,31 @@ function draw(canvas: HTMLCanvasElement | null, fr: FrameResult, size: Size, cal
   ctx.stroke();
   ctx.setLineDash([]);
 
+  // Dashboard line: detections mostly below it are our own car (e.g. a dashboard idol) and never alert.
+  if (cal.dashboardY < 1) {
+    const y = cal.dashboardY * size.height;
+    ctx.setLineDash([lw * 4, lw * 3]);
+    ctx.lineWidth = lw * 1.5;
+    ctx.strokeStyle = 'rgba(192,132,252,0.95)';
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(size.width, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = `${Math.round(lw * 8)}px system-ui, sans-serif`;
+    ctx.fillStyle = 'rgba(192,132,252,0.95)';
+    ctx.fillText('dashboard line — below = our car, ignored', lw * 4, y - lw * 3);
+  }
+
   ctx.font = `${Math.round(lw * 9)}px system-ui, sans-serif`;
+  for (const det of fr.ownVehicle) {
+    const [x1, y1, x2, y2] = det.box;
+    ctx.strokeStyle = 'rgba(168,85,247,0.6)';
+    ctx.lineWidth = lw;
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    ctx.fillStyle = 'rgba(168,85,247,0.9)';
+    ctx.fillText(`ignored: on dashboard (${det.cls})`, x1, Math.max(lw * 10, y1 - lw * 2));
+  }
   for (const { hazard, level } of fr.display) {
     const [x1, y1, x2, y2] = hazard.detection.box;
     const animal = isAnimal(hazard.detection.cls);

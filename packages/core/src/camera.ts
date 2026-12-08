@@ -29,6 +29,16 @@ export interface CameraCalibration {
   corridor: readonly [NormPoint, NormPoint, NormPoint, NormPoint];
   /** Extra width (fraction of corridor width) that counts as "shoulder". */
   shoulderMargin: number;
+  /**
+   * Image row (fraction of frame height, 0 = top) where our own car begins:
+   * the top edge of the dashboard / bonnet as seen by the camera. Anything
+   * mostly below this line (a dashboard idol, phone holder, wipers, bonnet
+   * reflections) is part of our vehicle and must never cause an alert.
+   * 1.0 = off (default). It depends on the car and phone mount, so it must be
+   * calibrated: a fixed default hid real cows on test images from a mount with
+   * no visible dashboard (see docs/baseline_eval.md). Found in the M1 error analysis.
+   */
+  dashboardY: number;
 }
 
 export const DEFAULT_CALIBRATION: CameraCalibration = {
@@ -43,6 +53,7 @@ export const DEFAULT_CALIBRATION: CameraCalibration = {
     { x: 0.47, y: 0.52 },
   ],
   shoulderMargin: 0.6,
+  dashboardY: 1,
 };
 
 /**

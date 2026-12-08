@@ -55,7 +55,7 @@ Last updated 2026-12-08 (baseline evaluation added).
 ## Next steps to close M1
 
 1. ~~Baseline accuracy on public Indian-road test sets~~ — done, see [baseline_eval.md](baseline_eval.md).
-2. **Dashboard-object false alerts** (found in error analysis): add a hood/dashboard line to calibration and ignore detections below it.
+2. ~~Dashboard-object false alerts~~ — dashboard line added (per-mount setting, off by default, drawn on the live view; D-011). The robust fix comes with the M4 tracker.
 3. Serve the web app over HTTPS (tunnel or a staging host) and measure FPS + live camera on your Android phone.
 
 ## ML concepts used in M1 (plain words)

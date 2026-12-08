@@ -34,3 +34,21 @@ export function classifyZone(box: Box, frame: Size, cal: CameraCalibration): Zon
   if (pointInPolygon(p, corridorPolygon(frame, cal, cal.shoulderMargin))) return 'shoulder';
   return 'roadside';
 }
+
+/**
+ * Fraction of a box's height that must lie below the dashboard line for the
+ * box to count as part of our own vehicle. A real animal very close to the
+ * car can be partly hidden by the dashboard, but most of its box is still
+ * above the line, so it is kept.
+ */
+export const OWN_VEHICLE_MIN_FRACTION = 0.6;
+
+/** True if the detection is (mostly) on our own dashboard / bonnet. */
+export function isOnOwnVehicle(box: Box, frame: Size, cal: CameraCalibration): boolean {
+  if (cal.dashboardY >= 1) return false;
+  const lineY = cal.dashboardY * frame.height;
+  const h = box[3] - box[1];
+  if (h <= 0) return box[1] >= lineY;
+  const below = Math.max(0, box[3] - Math.max(box[1], lineY));
+  return below / h >= OWN_VEHICLE_MIN_FRACTION;
+}

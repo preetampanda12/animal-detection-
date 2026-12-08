@@ -6,6 +6,8 @@ export interface Settings {
   horizontalFovDeg: number;
   mountHeightM: number;
   horizonY: number;
+  /** Where our dashboard starts (fraction of image height); 1 = not visible. */
+  dashboardY: number;
   wetRoad: boolean;
   /** Speed used for uploaded videos (they have no GPS), km/h. */
   demoSpeedKmh: number;
@@ -17,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   horizontalFovDeg: DEFAULT_CALIBRATION.horizontalFovDeg,
   mountHeightM: DEFAULT_CALIBRATION.mountHeightM,
   horizonY: DEFAULT_CALIBRATION.horizonY,
+  dashboardY: DEFAULT_CALIBRATION.dashboardY,
   wetRoad: false,
   demoSpeedKmh: 60,
   modelName: 'yolo11n-coco-640',
